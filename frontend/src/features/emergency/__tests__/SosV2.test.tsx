@@ -293,7 +293,10 @@ describe('VaidyaX Intelligent SOS 2.0', () => {
     })
 
     expect(screen.getByText('VaidyaX Live Voice Connected')).toBeInTheDocument()
-    expect(screen.getByText(/Call 112 immediately if symptoms are severe/i)).toBeInTheDocument()
+    expect(screen.getByTestId('voice-activity-dots')).toBeInTheDocument()
+    expect(
+      screen.queryByText(/Call 112 immediately if symptoms are severe/i),
+    ).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Mute Mic/i })).toBeInTheDocument()
 
     // Send text message in Live panel

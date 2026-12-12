@@ -7,9 +7,9 @@ import { Card } from '@/components/ui/Card'
 import { AssistantErrorState } from '@/features/ai-assistant/components/AssistantErrorState'
 import { ChatInput } from '@/features/ai-assistant/components/ChatInput'
 import { ChatMessage, type ChatTurn } from '@/features/ai-assistant/components/ChatMessage'
-import { LanguageSelector } from '@/features/ai-assistant/components/LanguageSelector'
 import { SuggestedPrompts } from '@/features/ai-assistant/components/SuggestedPrompts'
 import { TypingIndicator } from '@/features/ai-assistant/components/TypingIndicator'
+import { useLanguage } from '@/features/i18n/LanguageContext'
 import type { UserLocationState } from '@/features/map/types/map.types'
 import { extractApiErrorMessage } from '@/lib/api-client'
 import { assistantService } from '@/services/assistant.service'
@@ -22,7 +22,7 @@ export function AssistantPanel({
   location?: UserLocationState
   onResultsSync?: (res: AssistantChatResponse, userMessage: string) => void
 } = {}) {
-  const [language, setLanguage] = useState<AssistantLanguage>('en')
+  const { language } = useLanguage()
   const [conversationId, setConversationId] = useState<string | undefined>(undefined)
   const [turns, setTurns] = useState<ChatTurn[]>([])
   const [lastFailedText, setLastFailedText] = useState<string | null>(null)
@@ -105,7 +105,6 @@ export function AssistantPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <LanguageSelector value={language} onChange={setLanguage} />
           {turns.length > 0 ? (
             <Button variant="outline" size="sm" onClick={handleReset}>
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />

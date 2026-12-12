@@ -12,7 +12,6 @@ import { Link } from 'react-router-dom'
 import {
   ErrorState,
   LoadingSkeleton,
-  SyntheticNotice,
 } from '@/components/feedback/StateFeedback'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
@@ -98,8 +97,6 @@ export function PatientDashboardPage() {
           )}
         </div>
       </div>
-
-      <SyntheticNotice />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-5">

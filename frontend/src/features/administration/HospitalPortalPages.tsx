@@ -72,8 +72,6 @@ export function HospitalDashboardPage() {
         </Link>
       </div>
 
-      <SyntheticNotice text={data.data_notice} />
-
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-5">
           <p className="text-xs font-medium text-slate-500">Total Beds</p>

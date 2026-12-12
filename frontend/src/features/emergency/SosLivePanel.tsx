@@ -55,7 +55,6 @@ export function SosLivePanel({
     voiceActivity,
     isMuted,
     error,
-    transcripts,
     setIsMuted,
     connect,
     disconnect,
@@ -151,21 +150,38 @@ export function SosLivePanel({
         </p>
       ) : null}
 
-      {transcripts.length > 0 ? (
-        <div className="max-h-48 space-y-2 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
-          {transcripts.map((item) => (
-            <div
-              key={item.id}
-              className={`rounded-md p-2 ${
-                item.role === 'user'
-                  ? 'bg-white text-slate-800'
-                  : 'bg-teal-50 text-teal-950'
-              }`}
-            >
-              <strong className="uppercase">{item.role === 'user' ? 'You' : 'VaidyaX Live'}: </strong>
-              <span>{item.text}</span>
-            </div>
-          ))}
+      {isSessionOpen ? (
+        <div
+          data-testid="voice-activity-dots"
+          aria-live="polite"
+          className="flex items-center justify-between rounded-lg border border-teal-100 bg-teal-50/50 px-3 py-2 text-xs text-teal-900"
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="flex items-center gap-1" aria-hidden="true">
+              {[0, 150, 300, 450].map((delayMs) => (
+                <span
+                  key={delayMs}
+                  style={{ animationDelay: `${delayMs}ms` }}
+                  className={`h-2 w-2 rounded-full bg-teal-700 ${
+                    state === 'live' && !isMuted ? 'vx-voice-dot' : 'opacity-45'
+                  }`}
+                />
+              ))}
+            </span>
+            <span className="font-medium">
+              {state === 'connecting' || state === 'reconnecting'
+                ? 'Connecting voice channel...'
+                : state === 'fallback'
+                  ? 'Text assistant active'
+                  : isMuted
+                    ? 'Microphone muted'
+                    : voiceActivity === 'speaking'
+                      ? 'VaidyaX Live responding...'
+                      : voiceActivity === 'processing'
+                        ? 'Processing request...'
+                        : 'Listening for your voice...'}
+            </span>
+          </div>
         </div>
       ) : null}
 

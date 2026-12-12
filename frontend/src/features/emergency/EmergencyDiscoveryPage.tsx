@@ -3,7 +3,6 @@ import {
   Ambulance,
   Bot,
   Copy,
-  Languages,
   LocateFixed,
   Map as MapIcon,
   MapPin,
@@ -13,7 +12,7 @@ import {
   Siren,
   X,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import {
@@ -39,6 +38,7 @@ import {
   SOS_TRANSLATIONS,
   type SosLanguage,
 } from '@/features/emergency/sos.i18n'
+import { useLanguage } from '@/features/i18n/LanguageContext'
 import { HospitalDetailModal } from '@/features/hospitals/HospitalDetailModal'
 import { HospitalMap } from '@/features/map/components/HospitalMap'
 import { useHospitalRoute } from '@/features/map/hooks/useHospitalRoute'
@@ -69,13 +69,14 @@ export function EmergencyDiscoveryPage() {
     useHospitalRoute()
   const { status: wsStatus, lastEvent, reconnect } = useInventoryUpdates()
 
-  // SOS Language & Reporting State
-  const [language, setLanguage] = useState<SosLanguage>('en')
-  const t = SOS_TRANSLATIONS[language]
+  // SOS Language & Reporting State (driven by universal taskbar language)
+  const { language } = useLanguage()
+  const t = SOS_TRANSLATIONS[language as SosLanguage] ?? SOS_TRANSLATIONS.en
   const [mobileWorkspaceTab, setMobileWorkspaceTab] = useState<'assistant' | 'hospitals'>('assistant')
 
   const [extractedContext, setExtractedContext] = useState<SosExtractedContext | null>(null)
   const [voiceDispatchedIncidentId, setVoiceDispatchedIncidentId] = useState<number | null>(null)
+  const didAutoLoadHospitalsRef = useRef(false)
 
   // Coordinated Two-Panel Discovery + Gemini Live State
   const discovery = useHospitalDiscovery(location, {
@@ -102,11 +103,16 @@ export function EmergencyDiscoveryPage() {
     },
   })
 
-  // Automatically retrieve real-time GPS location on SOS page load when supported
+  // Automatically retrieve real-time GPS location and preload nearby hospitals on SOS page load
   useEffect(() => {
     if (typeof navigator !== 'undefined' && navigator.geolocation) {
       requestBrowserLocation()
     }
+    if (!didAutoLoadHospitalsRef.current) {
+      didAutoLoadHospitalsRef.current = true
+      void discovery.searchHospitals()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestBrowserLocation])
 
   const { sendLocationContext } = liveSession
@@ -250,30 +256,6 @@ export function EmergencyDiscoveryPage() {
             <Ambulance className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
             Request Ambulance
           </Link>
-          <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white p-1">
-            <Languages className="ml-1.5 h-4 w-4 text-slate-500" aria-hidden="true" />
-            <span className="sr-only">{t.languageLabel}</span>
-            {(
-              [
-                { code: 'en', label: 'English' },
-                { code: 'hi', label: 'हिन्दी' },
-                { code: 'or', label: 'ଓଡ଼ିଆ' },
-              ] as const
-            ).map((lang) => (
-              <button
-                key={lang.code}
-                type="button"
-                onClick={() => setLanguage(lang.code)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                  language === lang.code
-                    ? 'bg-teal-700 text-white'
-                    : 'text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                {lang.label}
-              </button>
-            ))}
-          </div>
           <ConnectionStatus status={wsStatus} onReconnect={reconnect} />
         </div>
       </div>

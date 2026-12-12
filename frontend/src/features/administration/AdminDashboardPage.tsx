@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { BedDouble, Building2, Stethoscope, Users } from 'lucide-react'
 
-import { ErrorState, LoadingSkeleton, SyntheticNotice } from '@/components/feedback/StateFeedback'
+import { ErrorState, LoadingSkeleton } from '@/components/feedback/StateFeedback'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { extractApiErrorMessage } from '@/lib/api-client'
@@ -39,8 +39,6 @@ export function AdminDashboardPage() {
         </div>
         <Badge tone="amber">{data.dataset_status}</Badge>
       </div>
-
-      <SyntheticNotice text={data.data_notice} />
 
       <div className="vx-num grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-5">

@@ -3,6 +3,7 @@ import type { PropsWithChildren } from 'react'
 import { BrowserRouter } from 'react-router-dom'
 
 import { AuthProvider } from '@/features/authentication/AuthContext'
+import { LanguageProvider } from '@/features/i18n/LanguageContext'
 import { RealtimeProvider } from '@/features/realtime/hooks/useInventoryUpdates'
 
 const queryClient = new QueryClient({
@@ -19,9 +20,11 @@ export function AppProviders({ children }: PropsWithChildren) {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <AuthProvider>
-          <RealtimeProvider>{children}</RealtimeProvider>
-        </AuthProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <RealtimeProvider>{children}</RealtimeProvider>
+          </AuthProvider>
+        </LanguageProvider>
       </BrowserRouter>
     </QueryClientProvider>
   )

@@ -1,6 +1,8 @@
-import { Activity, ShieldCheck } from 'lucide-react'
+import { Activity } from 'lucide-react'
 import type { PropsWithChildren } from 'react'
 import { Link } from 'react-router-dom'
+
+import { UniversalLanguageSwitcher } from '@/features/i18n/UniversalLanguageSwitcher'
 
 export function AppShell({ children }: PropsWithChildren) {
   return (
@@ -27,9 +29,8 @@ export function AppShell({ children }: PropsWithChildren) {
               </span>
             </div>
           </Link>
-          <div className="flex items-center gap-1.5 rounded-full border border-[#f4dfb8] bg-[#fff6e5] px-3 py-1 text-xs font-medium text-[#945800]">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Interactive Demo · Synthetic Data</span>
+          <div className="flex items-center gap-2.5">
+            <UniversalLanguageSwitcher />
           </div>
         </div>
       </header>

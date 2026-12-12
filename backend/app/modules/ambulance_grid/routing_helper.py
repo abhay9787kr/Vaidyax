@@ -74,7 +74,7 @@ def estimate_road_route(
     if allow_external_osrm:
         url = f"{OSRM_BASE_URL}/{lon1},{lat1};{lon2},{lat2}?overview=full&geometries=geojson"
         try:
-            with httpx.Client(timeout=2.5) as client:
+            with httpx.Client(timeout=1.2) as client:
                 resp = client.get(url)
                 if resp.status_code == 200:
                     payload = resp.json()

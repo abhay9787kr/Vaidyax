@@ -25,6 +25,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 
 import { Badge } from '@/components/ui/Badge'
 import { useAuth } from '@/features/authentication/AuthContext'
+import { UniversalLanguageSwitcher } from '@/features/i18n/UniversalLanguageSwitcher'
 import type { UserRole } from '@/types/api'
 import { formatRoleLabel } from '@/utils/format'
 
@@ -330,9 +331,7 @@ export function AuthenticatedShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <Badge tone="amber" className="hidden sm:inline-flex">
-              Interactive Demo Data
-            </Badge>
+            <UniversalLanguageSwitcher />
             <span className="hidden text-xs font-medium text-[#172534] md:inline">
               {user.full_name}
             </span>

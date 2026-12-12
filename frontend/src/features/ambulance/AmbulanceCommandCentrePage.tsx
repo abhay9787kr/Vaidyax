@@ -485,7 +485,7 @@ export function AmbulanceCommandCentrePage() {
         </Card>
 
         {/* Central Dominant Map */}
-        <div className="lg:col-span-6">
+        <div className={selectedAmbulance || selectedIncident ? 'lg:col-span-6' : 'lg:col-span-9'}>
           <AmbulanceGridMap
             ambulances={ambulances}
             incidents={incidents}
@@ -505,9 +505,10 @@ export function AmbulanceCommandCentrePage() {
           />
         </div>
 
-        {/* Right Info & Dispatch Panel */}
-        <Card className="space-y-3 border-slate-200 bg-white p-3.5 lg:col-span-3">
-          {selectedAmbulance ? (
+        {/* Right Info & Dispatch Panel (shown only when an ambulance or incident is selected) */}
+        {selectedAmbulance || selectedIncident ? (
+          <Card className="space-y-3 border-slate-200 bg-white p-3.5 lg:col-span-3">
+            {selectedAmbulance ? (
             <div className="space-y-3 text-xs">
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -687,26 +688,9 @@ export function AmbulanceCommandCentrePage() {
                 </div>
               ) : null}
             </div>
-          ) : (
-            <div className="space-y-2 text-xs text-slate-600">
-              <div className="flex items-center gap-2 font-semibold text-slate-900">
-                <Activity className="h-4 w-4 text-teal-700" />
-                CareGrid Operations Inspector
-              </div>
-              <p>
-                Click any ambulance or emergency incident on the map or sidebar to inspect real-time
-                GPS telemetry, verified capabilities, dispatch scoring, and hospital coordination.
-              </p>
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-[11px]">
-                <p className="font-semibold text-slate-800">Active Missions: {activeMissions.length}</p>
-                <p className="mt-1 text-slate-500">
-                  Routes use public OSRM estimates without live traffic. Synthetic bed counts do not
-                  represent emergency department acceptance.
-                </p>
-              </div>
-            </div>
-          )}
-        </Card>
+          ) : null}
+          </Card>
+        ) : null}
       </div>
 
       {/* Bottom Compact Operational Statistics */}

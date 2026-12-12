@@ -146,13 +146,14 @@ export function useHospitalDiscovery(
       try {
         const res = await sosService.searchHospitals(payload)
         if (generationRef.current !== nextGen) return
+        const hospitals = res?.hospitals ?? []
         setState((prev) => ({
           ...prev,
-          status: res.hospitals.length > 0 ? 'results' : 'empty',
-          hospitals: res.hospitals,
-          totalCount: res.total_count,
-          searchRadiusKm: res.search_radius_km,
-          lastUpdated: res.last_updated,
+          status: hospitals.length > 0 ? 'results' : 'empty',
+          hospitals,
+          totalCount: res?.total_count ?? hospitals.length,
+          searchRadiusKm: res?.search_radius_km ?? merged.radiusKm,
+          lastUpdated: res?.last_updated ?? null,
           error: null,
         }))
       } catch (err) {

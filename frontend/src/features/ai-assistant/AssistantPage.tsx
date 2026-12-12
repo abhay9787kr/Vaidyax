@@ -9,6 +9,7 @@ import { SosLivePanel } from '@/features/emergency/SosLivePanel'
 import { HospitalDiscoveryPanel } from '@/features/emergency/components/HospitalDiscoveryPanel'
 import { useGeminiLive } from '@/features/emergency/useGeminiLive'
 import { useHospitalDiscovery } from '@/features/emergency/useHospitalDiscovery'
+import { useLanguage } from '@/features/i18n/LanguageContext'
 import { useUserLocation } from '@/features/map/hooks/useUserLocation'
 import { useInventoryUpdates } from '@/features/realtime/hooks/useInventoryUpdates'
 import { sosService } from '@/services/sos.service'
@@ -21,6 +22,7 @@ import type {
 export function AssistantPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const { language } = useLanguage()
   const { location, requestBrowserLocation } = useUserLocation('Bhubaneswar')
   const { lastEvent } = useInventoryUpdates()
   const [mobileTab, setMobileTab] = useState<'assistant' | 'discovery'>('assistant')
@@ -33,7 +35,7 @@ export function AssistantPage() {
     },
   })
 
-  const liveSession = useGeminiLive('en', {
+  const liveSession = useGeminiLive(language, {
     onDiscoveryEvent: (evt) => {
       if (evt.event_type === 'ambulance_dispatched') {
         const incId = (evt.payload as { incident?: { id?: number } })?.incident?.id
@@ -234,7 +236,7 @@ export function AssistantPage() {
             mobileTab === 'assistant' ? 'block' : 'hidden lg:block'
           }`}
         >
-          <SosLivePanel language="en" live={liveSession} />
+          <SosLivePanel language={language} live={liveSession} />
           <AssistantPanel
             location={location}
             onResultsSync={(res, msg) => void handleAssistantResultsSync(res, msg)}

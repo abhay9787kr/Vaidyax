@@ -368,8 +368,6 @@ async def run_sos_live_gateway(websocket: WebSocket, ticket: str | None) -> None
             parts=[types.Part.from_text(text=GEMINI_LIVE_SYSTEM_INSTRUCTION)]
         ),
         tools=_build_live_tool_declarations(),
-        input_audio_transcription=types.AudioTranscriptionConfig(),
-        output_audio_transcription=types.AudioTranscriptionConfig(),
     )
 
     try:
@@ -421,31 +419,43 @@ async def run_sos_live_gateway(websocket: WebSocket, ticket: str | None) -> None
 
                         tool_call = getattr(response, "tool_call", None)
                         if tool_call and getattr(tool_call, "function_calls", None):
-                            fn_responses = []
-                            with SessionLocal() as db:
-                                db_user = UserRepository(db).get_by_id(user_id)
-                                executor = (
-                                    SosToolExecutionService(
-                                        db, db_user, session_location=session_location
-                                    )
-                                    if db_user
-                                    else None
-                                )
-                                for fc in tool_call.function_calls:
-                                    result = (
-                                        executor.execute(fc.name, dict(fc.args or {}))
-                                        if executor
-                                        else {"error": "User session unavailable."}
-                                    )
-                                    await _emit_tool_discovery_event(websocket, result)
-                                    await websocket.send_json(
-                                        {"type": "tool_result", "tool": fc.name, "data": result}
-                                    )
-                                    fn_responses.append(
-                                        types.FunctionResponse(
-                                            id=fc.id, name=fc.name, response=result
+                            calls_snapshot = [
+                                (fc.id, fc.name, dict(fc.args or {}))
+                                for fc in tool_call.function_calls
+                            ]
+
+                            def _run_tools_sync():
+                                outputs = []
+                                with SessionLocal() as db:
+                                    db_user = UserRepository(db).get_by_id(user_id)
+                                    executor = (
+                                        SosToolExecutionService(
+                                            db, db_user, session_location=session_location
                                         )
+                                        if db_user
+                                        else None
                                     )
+                                    for cid, cname, cargs in calls_snapshot:
+                                        res = (
+                                            executor.execute(cname, cargs)
+                                            if executor
+                                            else {"error": "User session unavailable."}
+                                        )
+                                        outputs.append((cid, cname, res))
+                                return outputs
+
+                            tool_outputs = await asyncio.to_thread(_run_tools_sync)
+                            fn_responses = []
+                            for cid, cname, result in tool_outputs:
+                                await _emit_tool_discovery_event(websocket, result)
+                                await websocket.send_json(
+                                    {"type": "tool_result", "tool": cname, "data": result}
+                                )
+                                fn_responses.append(
+                                    types.FunctionResponse(
+                                        id=cid, name=cname, response=result
+                                    )
+                                )
                             await session.send_tool_response(function_responses=fn_responses)
                     if not received_any:
                         break

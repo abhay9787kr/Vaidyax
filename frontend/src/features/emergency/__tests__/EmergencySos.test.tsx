@@ -4,6 +4,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { EmergencyDiscoveryPage } from '@/features/emergency/EmergencyDiscoveryPage'
+import { LanguageProvider } from '@/features/i18n/LanguageContext'
+import { UniversalLanguageSwitcher } from '@/features/i18n/UniversalLanguageSwitcher'
 import { hospitalService } from '@/services/hospital.service'
 
 vi.mock('@/features/map/components/HospitalMap', () => ({
@@ -16,15 +18,19 @@ function renderSos() {
   })
   return render(
     <QueryClientProvider client={qc}>
-      <MemoryRouter>
-        <EmergencyDiscoveryPage />
-      </MemoryRouter>
+      <LanguageProvider>
+        <MemoryRouter>
+          <UniversalLanguageSwitcher />
+          <EmergencyDiscoveryPage />
+        </MemoryRouter>
+      </LanguageProvider>
     </QueryClientProvider>,
   )
 }
 
 describe('VaidyaX SOS (Phase 11)', () => {
   beforeEach(() => {
+    window.localStorage.clear()
     vi.restoreAllMocks()
     vi.spyOn(hospitalService, 'nearby').mockResolvedValue({
       success: true,
@@ -70,12 +76,14 @@ describe('VaidyaX SOS (Phase 11)', () => {
     expect(screen.getByText('VaidyaX Live Two-Way Voice Assistant')).toBeInTheDocument()
     expect(screen.getByText('Nearby Healthcare Facilities')).toBeInTheDocument()
 
-    // Switch to Hindi
-    fireEvent.click(screen.getByRole('button', { name: 'हिन्दी' }))
+    // Switch to Hindi via universal taskbar switcher
+    fireEvent.click(screen.getByRole('button', { name: /Change application language/i }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'हिन्दी' }))
     expect(screen.getByRole('link', { name: /अभी 112 पर कॉल करें/i })).toBeInTheDocument()
 
-    // Switch to Odia
-    fireEvent.click(screen.getByRole('button', { name: 'ଓଡ଼ିଆ' }))
+    // Switch to Odia via universal taskbar switcher
+    fireEvent.click(screen.getByRole('button', { name: /Change application language/i }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'ଓଡ଼ିଆ' }))
     expect(screen.getByRole('link', { name: /ଏବେ 112 କୁ କଲ୍ କରନ୍ତୁ/i })).toBeInTheDocument()
   })
 

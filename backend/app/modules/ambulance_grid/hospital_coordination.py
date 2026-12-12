@@ -7,6 +7,7 @@ bed freshness, and estimated travel time—never fabricating ED acceptance.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from typing import List
 
@@ -47,14 +48,30 @@ def recommend_destination_hospitals(
             continue
         candidates.append((hosp, straight_km))
 
-    # Shortlist top 8 by straight-line proximity + emergency flag before calling OSRM
+    # Shortlist top 4 by straight-line proximity + emergency flag and fetch OSRM routes in parallel
     candidates.sort(key=lambda item: (0 if item[0].emergency_available else 1, item[1]))
-    shortlist = candidates[:8]
+    shortlist = candidates[:4]
+
+    def _fetch_route(item):
+        hosp, _ = item
+        return estimate_road_route(
+            pickup_latitude,
+            pickup_longitude,
+            hosp.latitude,
+            hosp.longitude,
+            allow_external_osrm=allow_external_osrm,
+        )
+
+    if len(shortlist) > 1 and allow_external_osrm:
+        with ThreadPoolExecutor(max_workers=len(shortlist)) as pool:
+            routes_list = list(pool.map(_fetch_route, shortlist))
+    else:
+        routes_list = [_fetch_route(item) for item in shortlist]
 
     scored: List[DestinationHospitalRecommendation] = []
     now = datetime.now(timezone.utc)
 
-    for hosp, _ in shortlist:
+    for (hosp, _), route in zip(shortlist, routes_list):
         beds = list(hosp.bed_inventories)
         total_avail = sum(max(0, b.available_beds) for b in beds)
         icu_avail = sum(
@@ -68,14 +85,6 @@ def recommend_destination_hospitals(
             for d in active_docs
             if any(spec.lower() in d.specialization.lower() for spec in classification.relevant_specialties)
         ]
-
-        route = estimate_road_route(
-            pickup_latitude,
-            pickup_longitude,
-            hosp.latitude,
-            hosp.longitude,
-            allow_external_osrm=allow_external_osrm,
-        )
 
         # Transparent suitability score (0-100)
         time_score = max(0.0, 1.0 - min(route.duration_min, 45.0) / 45.0) * 40.0

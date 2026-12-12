@@ -10,6 +10,7 @@ Implements two-layer dispatch:
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -196,10 +197,26 @@ class AmbulanceDispatchService:
                 )
                 eligible_prelim.append((amb, straight_km))
 
-        # Shortlist top 8 eligible vehicles by straight-line proximity for OSRM route lookup
+        # Shortlist top 4 eligible vehicles by straight-line proximity and fetch OSRM in parallel
         eligible_prelim.sort(key=lambda item: item[1])
-        shortlist = eligible_prelim[:8]
-        overflow = eligible_prelim[8:]
+        shortlist = eligible_prelim[:4]
+        overflow = eligible_prelim[4:]
+
+        def _fetch_amb_route(item):
+            amb, _ = item
+            return estimate_road_route(
+                amb.current_latitude,  # type: ignore[arg-type]
+                amb.current_longitude,  # type: ignore[arg-type]
+                incident.latitude,
+                incident.longitude,
+                allow_external_osrm=self.allow_external_osrm,
+            )
+
+        if len(shortlist) > 1 and self.allow_external_osrm:
+            with ThreadPoolExecutor(max_workers=len(shortlist)) as pool:
+                shortlist_routes = list(pool.map(_fetch_amb_route, shortlist))
+        else:
+            shortlist_routes = [_fetch_amb_route(item) for item in shortlist]
 
         # Resolve reference hospital for proximity scoring if not explicitly passed
         ref_hospital = target_hospital
@@ -211,14 +228,7 @@ class AmbulanceDispatchService:
         now = _utc_now()
         scored_eligible: List[DispatchCandidateOut] = []
 
-        for amb, _ in shortlist:
-            route = estimate_road_route(
-                amb.current_latitude,  # type: ignore[arg-type]
-                amb.current_longitude,  # type: ignore[arg-type]
-                incident.latitude,
-                incident.longitude,
-                allow_external_osrm=self.allow_external_osrm,
-            )
+        for (amb, _), route in zip(shortlist, shortlist_routes):
             hosp_prox_km = (
                 round(
                     haversine_km(

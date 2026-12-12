@@ -4,6 +4,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AssistantPage } from '@/features/ai-assistant/AssistantPage'
+import { LanguageProvider } from '@/features/i18n/LanguageContext'
+import { UniversalLanguageSwitcher } from '@/features/i18n/UniversalLanguageSwitcher'
 import { assistantService } from '@/services/assistant.service'
 import type { AssistantChatResponse } from '@/types/api'
 
@@ -15,15 +17,19 @@ function renderAssistant() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>
-        <AssistantPage />
-      </MemoryRouter>
+      <LanguageProvider>
+        <MemoryRouter>
+          <UniversalLanguageSwitcher />
+          <AssistantPage />
+        </MemoryRouter>
+      </LanguageProvider>
     </QueryClientProvider>,
   )
 }
 
 describe('AssistantPage', () => {
   beforeEach(() => {
+    window.localStorage.clear()
     vi.restoreAllMocks()
   })
 
@@ -79,8 +85,9 @@ describe('AssistantPage', () => {
     expect(screen.getByText(/AI Healthcare Navigation/i)).toBeInTheDocument()
     expect(screen.getByText(/Suggested questions/i)).toBeInTheDocument()
 
-    // Switch language to Hindi
-    fireEvent.click(screen.getByRole('button', { name: 'हिंदी' }))
+    // Switch language to Hindi via universal taskbar switcher
+    fireEvent.click(screen.getByRole('button', { name: /Change application language/i }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'हिन्दी' }))
     expect(screen.getByText('भुवनेश्वर के पास अस्पताल खोजें।')).toBeInTheDocument()
 
     // Submit message

@@ -6,6 +6,7 @@ import { AuthenticatedShell } from '@/components/layout/AuthenticatedShell'
 import { LoadingSkeleton } from '@/components/feedback/StateFeedback'
 import { useAuth } from '@/features/authentication/AuthContext'
 import { ProtectedRoute } from '@/features/authentication/ProtectedRoute'
+import { UniversalLanguageSwitcher } from '@/features/i18n/UniversalLanguageSwitcher'
 
 const LandingPage = lazy(() =>
   import('@/features/common/LandingPage').then((m) => ({ default: m.LandingPage })),
@@ -176,6 +177,7 @@ function PublicOrAuthenticatedSosRoute() {
             <span className="text-base font-semibold text-slate-900">VaidyaX SOS</span>
           </Link>
           <div className="flex items-center gap-3 text-sm">
+            <UniversalLanguageSwitcher />
             <Link to="/" className="text-slate-600 hover:text-slate-900">
               Home
             </Link>
