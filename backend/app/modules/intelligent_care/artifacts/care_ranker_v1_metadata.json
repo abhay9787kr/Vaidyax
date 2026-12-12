@@ -1,0 +1,34 @@
+{
+  "model_name": "VaidyaX Operational Care Ranker",
+  "model_version": "1.0.0",
+  "model_type": "CalibratedClassifierCV(StandardScaler + LogisticRegression)",
+  "target_definition": "Synthetic binary target estimating whether a hospital candidate satisfies simulated service, bed-capacity, and proximity constraints (not clinical outcome).",
+  "training_dataset_description": "450 synthetic grouped scenarios (4500 candidate-scenario pairs, 75%/25% GroupShuffleSplit, seed=42).",
+  "trained_at": "2026-12-12T06:44:49.576879+00:00",
+  "feature_names": [
+    "specialty_match",
+    "specialty_doctor_count_norm",
+    "bed_category_match",
+    "available_beds_norm",
+    "bed_availability_ratio",
+    "hospital_capacity_norm",
+    "distance_score",
+    "location_confidence",
+    "emergency_capability_match",
+    "availability_freshness",
+    "operational_status_score"
+  ],
+  "evaluation_metrics": {
+    "ml_precision": 0.8575,
+    "ml_recall": 0.9146,
+    "ml_f1": 0.8851,
+    "ml_roc_auc": 0.8479,
+    "ml_brier_score": 0.1238,
+    "ml_precision_at_3": 0.9646,
+    "ml_ndcg_at_5": 0.9474,
+    "baseline_f1": 0.8342,
+    "baseline_precision_at_3": 0.9587,
+    "baseline_ndcg_at_5": 0.9439,
+    "test_samples": 1130
+  }
+}
