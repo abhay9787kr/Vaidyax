@@ -74,11 +74,18 @@ export function RealtimeProvider({ children }: PropsWithChildren) {
       invalidateInventoryQueries(event.hospital_id)
     })
 
+    const unsubAmbulance = realtimeClient.subscribeAmbulanceEvents(() => {
+      void queryClient.invalidateQueries({ queryKey: ['ambulance-grid'] })
+      void queryClient.invalidateQueries({ queryKey: ['driver-mission'] })
+      void queryClient.invalidateQueries({ queryKey: ['ambulance-incident-tracking'] })
+    })
+
     return () => {
       unsubStatus()
       unsubEvents()
+      unsubAmbulance()
     }
-  }, [invalidateInventoryQueries])
+  }, [invalidateInventoryQueries, queryClient])
 
   useEffect(() => {
     const token = getStoredToken()

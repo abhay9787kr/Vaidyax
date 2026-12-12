@@ -30,8 +30,10 @@ export function AdminDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Platform Overview</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="text-2xl font-bold tracking-tight text-[#172534] sm:text-3xl">
+            Platform Overview
+          </h1>
+          <p className="mt-1 text-sm text-[#536273]">
             Aggregated metrics from the VaidyaX synthetic demonstration database.
           </p>
         </div>
@@ -40,36 +42,36 @@ export function AdminDashboardPage() {
 
       <SyntheticNotice text={data.data_notice} />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="vx-num grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-5">
-          <div className="flex items-center justify-between text-slate-500">
+          <div className="flex items-center justify-between text-[#536273]">
             <span className="text-xs font-medium">Synthetic Hospitals</span>
-            <Building2 className="h-4 w-4 text-teal-700" aria-hidden="true" />
+            <Building2 className="h-4 w-4 text-[#087f78]" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-2xl font-semibold text-slate-900">{data.total_hospitals}</p>
+          <p className="mt-2 text-2xl font-bold text-[#172534]">{data.total_hospitals}</p>
         </Card>
         <Card className="p-5">
-          <div className="flex items-center justify-between text-slate-500">
+          <div className="flex items-center justify-between text-[#536273]">
             <span className="text-xs font-medium">Doctors</span>
-            <Stethoscope className="h-4 w-4 text-teal-700" aria-hidden="true" />
+            <Stethoscope className="h-4 w-4 text-[#087f78]" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-2xl font-semibold text-slate-900">{data.total_doctors}</p>
+          <p className="mt-2 text-2xl font-bold text-[#172534]">{data.total_doctors}</p>
         </Card>
         <Card className="p-5">
-          <div className="flex items-center justify-between text-slate-500">
+          <div className="flex items-center justify-between text-[#536273]">
             <span className="text-xs font-medium">Patients</span>
-            <Users className="h-4 w-4 text-teal-700" aria-hidden="true" />
+            <Users className="h-4 w-4 text-[#087f78]" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-2xl font-semibold text-slate-900">{data.total_patients}</p>
+          <p className="mt-2 text-2xl font-bold text-[#172534]">{data.total_patients}</p>
         </Card>
         <Card className="p-5">
-          <div className="flex items-center justify-between text-slate-500">
+          <div className="flex items-center justify-between text-[#536273]">
             <span className="text-xs font-medium">Available / Total Beds</span>
-            <BedDouble className="h-4 w-4 text-teal-700" aria-hidden="true" />
+            <BedDouble className="h-4 w-4 text-[#087f78]" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-2xl font-semibold text-teal-700">
+          <p className="mt-2 text-2xl font-bold text-[#087f78]">
             {data.total_available_beds}{' '}
-            <span className="text-sm font-normal text-slate-500">
+            <span className="text-sm font-normal text-[#536273]">
               / {data.total_bed_inventory}
             </span>
           </p>

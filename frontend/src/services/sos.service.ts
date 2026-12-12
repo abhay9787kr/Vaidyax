@@ -131,6 +131,7 @@ export type SosDiscoveryEventType =
   | 'doctor_slots_updated'
   | 'route_updated'
   | 'start_navigation'
+  | 'ambulance_dispatched'
   | 'search_empty'
   | 'search_error'
 

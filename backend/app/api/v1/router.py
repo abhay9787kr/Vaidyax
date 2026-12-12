@@ -11,6 +11,7 @@ from app.api.v1.endpoints import (
     patients,
     records,
 )
+from app.modules.ambulance_grid.router import router as ambulance_grid_router
 from app.modules.assistant.router import router as assistant_router
 from app.modules.bookings.router import router as bookings_router
 from app.modules.emergency.router import router as emergency_router
@@ -36,3 +37,4 @@ api_router.include_router(intelligent_care_router)
 api_router.include_router(bookings_router)
 api_router.include_router(emergency_router)
 api_router.include_router(healthvault_router)
+api_router.include_router(ambulance_grid_router)

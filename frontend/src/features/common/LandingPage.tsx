@@ -1,95 +1,68 @@
 import {
-  Activity,
   ArrowRight,
   BedDouble,
   FileText,
-  Languages,
-  ShieldCheck,
+  Lock,
   Siren,
   Stethoscope,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import { Badge } from '@/components/ui/Badge'
-import { Card } from '@/components/ui/Card'
-import { useAuth } from '@/features/authentication/AuthContext'
 import { getRoleHomePath } from '@/utils/format'
+import { useAuth } from '@/features/authentication/AuthContext'
 
-const FEATURES = [
+const HOME_SERVICES = [
   {
-    icon: Siren,
-    title: 'Emergency Hospital Discovery',
-    description:
-      'Locate nearby emergency-ready hospitals in Odisha with Haversine distance estimates and direct contact details.',
-    status: 'Live Demo',
-  },
-  {
+    id: 'beds',
+    title: 'Find hospital beds',
+    subtitle: 'Check availability and compare nearby care',
     icon: BedDouble,
-    title: 'Hospital Bed Availability',
-    description:
-      'Inspect General, ICU, Emergency, HDU, and Pediatric ICU bed capacity across synthetic hospital inventories.',
-    status: 'Live Demo',
+    bg: 'bg-[#16734d] border-[#16734d] hover:border-[#0f5236]',
+    toAuth: '/patient/care-finder',
+    toGuest: '/login',
   },
   {
+    id: 'doctors',
+    title: 'Find a doctor',
+    subtitle: 'Discover a suitable specialist',
     icon: Stethoscope,
-    title: 'Doctor Discovery',
-    description:
-      'Search doctors by specialty, city, language, and consultation mode, and view scheduled availability slots.',
-    status: 'Live Demo',
+    bg: 'bg-[#2459a6] border-[#2459a6] hover:border-[#1a417a]',
+    toAuth: '/patient/doctors',
+    toGuest: '/login',
   },
   {
+    id: 'history',
+    title: 'Health history',
+    subtitle: 'Manage and share your records',
     icon: FileText,
-    title: 'Personal Medical Records',
-    description:
-      'Organize prescriptions, lab reports, diagnostic summaries, and consultation notes in one structured timeline.',
-    status: 'Live Demo',
+    bg: 'bg-[#6750a4] border-[#6750a4] hover:border-[#4d3a7d]',
+    toAuth: '/patient/profile?tab=healthvault',
+    toGuest: '/login',
   },
-  {
-    icon: ShieldCheck,
-    title: 'Consent-Based Record Sharing',
-    description:
-      'Grant time-bound, purpose-specific access to clinicians and revoke consent at any time with audit logging.',
-    status: 'Live Demo',
-  },
-  {
-    icon: Languages,
-    title: 'Multilingual AI & Voice Assistance',
-    description:
-      'Planned conversational triage and voice navigation in English, Hindi, and Odia.',
-    status: 'Upcoming',
-  },
-]
+] as const
 
 export function LandingPage() {
   const { user, isAuthenticated } = useAuth()
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-700 text-white">
-              <Activity className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <span className="text-base font-semibold tracking-tight text-slate-900">VaidyaX</span>
-          </Link>
+    <div className="min-h-screen bg-[#f5f7fa] text-[#172534]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#104f59] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Skip to main content
+      </a>
 
-          <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
-            <a href="#top" className="hover:text-teal-700">
-              Home
-            </a>
-            <a href="#how-it-works" className="hover:text-teal-700">
-              How it works
-            </a>
-            <a href="#services" className="hover:text-teal-700">
-              Healthcare services
-            </a>
-          </nav>
+      <header className="sticky top-0 z-30 border-b border-[#e3e8ee] bg-white">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-8">
+          <Link to="/" className="vx-wordmark text-2xl text-[#172534]">
+            Vaidya<span className="text-[#f4a83b]">X</span>
+          </Link>
 
           <div className="flex items-center gap-2.5">
             <Link
               to="/emergency"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-100"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#c91f42] px-3.5 py-2 text-xs font-bold text-white transition-transform duration-150 hover:bg-[#a91836] active:scale-[0.98]"
             >
               <Siren className="h-4 w-4" aria-hidden="true" />
               SOS
@@ -97,22 +70,22 @@ export function LandingPage() {
             {isAuthenticated && user ? (
               <Link
                 to={getRoleHomePath(user.role)}
-                className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#104f59] px-4 py-2 text-sm font-semibold text-white transition-transform duration-150 hover:bg-[#087f78] active:scale-[0.98]"
               >
-                Open Dashboard
+                Dashboard
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="inline-flex min-h-10 items-center rounded-lg px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  className="inline-flex min-h-11 items-center rounded-xl border border-[#e3e8ee] bg-white px-4 py-2 text-sm font-semibold text-[#172534] transition-colors hover:bg-[#f5f7fa]"
                 >
                   Login
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex min-h-10 items-center rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+                  className="hidden min-h-11 items-center rounded-xl bg-[#104f59] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#087f78] sm:inline-flex"
                 >
                   Get started
                 </Link>
@@ -122,123 +95,90 @@ export function LandingPage() {
         </div>
       </header>
 
-      <main id="top">
-        <section className="border-b border-slate-100 bg-slate-50/70 py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl">
-              <Badge tone="teal">Swasthya Setu · Innovate Odisha Hackathon</Badge>
-              <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
-                Healthcare, connected when it matters most.
-              </h1>
-              <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">
-                Find suitable hospitals, discover doctors and manage your health records through
-                one connected healthcare platform.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link
-                  to={isAuthenticated && user ? getRoleHomePath(user.role) : '/login'}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-800"
-                >
-                  Find Healthcare
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                <Link
-                  to="/register"
-                  className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  Get Started
-                </Link>
-              </div>
-            </div>
+      <div className="border-b border-[#e3e8ee] bg-[#f5f7fa] px-5 py-2 text-[10px] font-bold uppercase tracking-[0.65px] text-[#536273] sm:px-8">
+        <div className="mx-auto max-w-6xl">
+          Interactive Demo · All healthcare data is simulated
+        </div>
+      </div>
+
+      <main
+        id="main-content"
+        className="vx-page-enter mx-auto max-w-6xl space-y-6 px-4 py-7 sm:px-8 sm:py-10"
+      >
+        <div>
+          <p className="text-[11px] font-extrabold uppercase tracking-[1.5px] text-[#536273]">
+            Your Health, Connected
+          </p>
+
+          <div className="mt-2.5 rounded-2xl border border-[#dceae7] bg-white px-5 py-6 sm:px-8 sm:py-7">
+            <h1 className="text-center text-2xl font-bold tracking-tight text-[#172534] sm:text-3xl">
+              The right care. <span className="text-[#087f78]">When you need it.</span>
+            </h1>
           </div>
-        </section>
+        </div>
 
-        <section id="services" className="py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl">
-              <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
-                Core Platform Capabilities
-              </h2>
-              <p className="mt-2 text-sm text-slate-600">
-                Built around transparent hospital discovery, doctor navigation, and patient-first
-                consent governance.
-              </p>
-            </div>
+        <section className="space-y-3.5">
+          <h2 className="text-lg font-bold text-[#172534]">Explore services</h2>
 
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map((feat) => {
-                const Icon = feat.icon
-                return (
-                  <Card key={feat.title} className="p-5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </div>
-                      <Badge tone={feat.status === 'Upcoming' ? 'amber' : 'emerald'}>
-                        {feat.status}
-                      </Badge>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            {HOME_SERVICES.map((svc) => {
+              const Icon = svc.icon
+              const target =
+                isAuthenticated && user
+                  ? user.role === 'patient'
+                    ? svc.toAuth
+                    : getRoleHomePath(user.role)
+                  : svc.toGuest
+
+              return (
+                <Link
+                  key={svc.id}
+                  to={target}
+                  className={`group flex min-h-[168px] flex-col justify-between rounded-2xl border p-5 text-white transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] sm:p-6 ${svc.bg}`}
+                >
+                  <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/15 text-white">
+                    <Icon className="h-6 w-6" aria-hidden="true" />
+                  </div>
+
+                  <div className="mt-4 flex items-end justify-between gap-3">
+                    <div>
+                      <strong className="block text-lg font-bold leading-tight sm:text-xl">
+                        {svc.title}
+                      </strong>
+                      <small className="mt-1 block text-xs leading-snug text-white/90 sm:text-sm">
+                        {svc.subtitle}
+                      </small>
                     </div>
-                    <h3 className="mt-4 text-base font-semibold text-slate-900">{feat.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-slate-600">{feat.description}</p>
-                  </Card>
-                )
-              })}
-            </div>
+                    <ArrowRight
+                      className="h-5 w-5 shrink-0 text-white transition-transform duration-150 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </Link>
+              )
+            })}
           </div>
         </section>
 
-        <section id="how-it-works" className="border-t border-slate-200 bg-slate-50 py-14">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2 className="text-xl font-semibold text-slate-900">How VaidyaX Works</h2>
-            <div className="mt-6 grid gap-6 md:grid-cols-3">
-              <Card className="p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-                  01 · Discover
-                </p>
-                <p className="mt-2 text-sm text-slate-700">
-                  Search Odisha hospitals by city, emergency readiness, and bed category, or locate
-                  nearby facilities using your coordinates.
-                </p>
-              </Card>
-              <Card className="p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-                  02 · Connect
-                </p>
-                <p className="mt-2 text-sm text-slate-700">
-                  Browse verified specialist profiles, spoken languages, consultation fees, and
-                  scheduled availability windows.
-                </p>
-              </Card>
-              <Card className="p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-                  03 · Control Consent
-                </p>
-                <p className="mt-2 text-sm text-slate-700">
-                  Keep medical records under your ownership and grant or revoke time-bound access to
-                  clinicians with full audit logging.
-                </p>
-              </Card>
-            </div>
+        <div className="flex items-center gap-4 rounded-2xl border border-[#e3e8ee] bg-white p-5">
+          <div className="grid h-13 w-13 shrink-0 place-items-center rounded-2xl bg-[#f3effb] text-[#6750a4]">
+            <Lock className="h-6 w-6" aria-hidden="true" />
           </div>
-        </section>
-
-        <section className="border-t border-slate-200 bg-white py-10">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950">
-              <p className="font-semibold">Synthetic Data &amp; Hackathon Transparency Notice</p>
-              <p className="mt-1 text-xs leading-5 text-amber-900">
-                VaidyaX is a hackathon demonstration using 5,850 synthetic Odisha hospital, bed,
-                doctor, patient, and medical record entries. It is not connected to live hospital
-                systems, and bed counts shown do not represent verified real-world availability.
-              </p>
-            </div>
+          <div>
+            <h3 className="text-base font-bold text-[#172534]">Your records. Your control.</h3>
+            <p className="mt-0.5 text-sm text-[#536273]">Share only with explicit consent.</p>
           </div>
-        </section>
+        </div>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
-        VaidyaX — The Health Bridge · Innovate Odisha Hackathon (Swasthya Setu)
-      </footer>
+      <Link
+        to="/emergency"
+        aria-label="Open Emergency SOS coordination"
+        className="fixed bottom-5 right-5 z-20 inline-flex min-h-12 items-center gap-1.5 rounded-full border-2 border-white bg-[#c91f42] px-4 py-2.5 text-xs font-bold text-white shadow-md transition-transform duration-150 hover:bg-[#a91836] active:scale-95"
+      >
+        <Siren className="h-4 w-4" aria-hidden="true" />
+        <span>SOS</span>
+      </Link>
     </div>
   )
 }

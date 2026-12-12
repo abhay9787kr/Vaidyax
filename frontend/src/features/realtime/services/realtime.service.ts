@@ -31,6 +31,13 @@ export async function fetchRealtimeTicket(): Promise<string> {
 
 export type StatusListener = (status: ConnectionState) => void
 export type EventListener = (event: InventoryUpdatedEvent) => void
+export type AmbulanceEventListener = (event: {
+  type: string
+  event_id: string
+  timestamp: string
+  is_simulation?: boolean
+  [key: string]: unknown
+}) => void
 
 export class RealtimeInventoryClient {
   private socket: WebSocket | null = null
@@ -43,6 +50,7 @@ export class RealtimeInventoryClient {
   private seenEventIds = new Set<string>()
   private statusListeners = new Set<StatusListener>()
   private eventListeners = new Set<EventListener>()
+  private ambulanceListeners = new Set<AmbulanceEventListener>()
 
   getStatus(): ConnectionState {
     return this.status
@@ -60,6 +68,13 @@ export class RealtimeInventoryClient {
     this.eventListeners.add(listener)
     return () => {
       this.eventListeners.delete(listener)
+    }
+  }
+
+  subscribeAmbulanceEvents(listener: AmbulanceEventListener): () => void {
+    this.ambulanceListeners.add(listener)
+    return () => {
+      this.ambulanceListeners.delete(listener)
     }
   }
 
@@ -187,6 +202,40 @@ export class RealtimeInventoryClient {
       parsedJson = JSON.parse(rawData)
     } catch {
       return false
+    }
+
+    if (
+      typeof parsedJson === 'object' &&
+      parsedJson !== null &&
+      'type' in parsedJson &&
+      typeof (parsedJson as { type: unknown }).type === 'string' &&
+      (parsedJson as { type: string }).type.startsWith('ambulance.')
+    ) {
+      const evt = parsedJson as {
+        type: string
+        event_id?: string
+        timestamp?: string
+        [key: string]: unknown
+      }
+      const eid = evt.event_id ?? ''
+      if (eid && this.seenEventIds.has(eid)) {
+        return false
+      }
+      if (eid) {
+        if (this.seenEventIds.size >= MAX_SEEN_EVENTS) {
+          const oldest = this.seenEventIds.values().next().value
+          if (oldest) this.seenEventIds.delete(oldest)
+        }
+        this.seenEventIds.add(eid)
+      }
+      this.ambulanceListeners.forEach((fn) =>
+        fn({
+          ...evt,
+          event_id: eid,
+          timestamp: evt.timestamp ?? new Date().toISOString(),
+        }),
+      )
+      return true
     }
 
     const validated = inventoryUpdatedEventSchema.safeParse(parsedJson)

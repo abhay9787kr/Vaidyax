@@ -10,6 +10,8 @@ export function getRoleHomePath(role: UserRole): string {
       return '/hospital/dashboard'
     case 'platform_admin':
       return '/admin/dashboard'
+    case 'driver':
+      return '/driver/ambulance'
   }
 }
 
@@ -42,5 +44,7 @@ export function formatRoleLabel(role: UserRole): string {
       return 'Hospital Admin'
     case 'platform_admin':
       return 'Platform Admin'
+    case 'driver':
+      return 'Ambulance Driver'
   }
 }

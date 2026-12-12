@@ -18,12 +18,12 @@ def _utc_now() -> datetime:
 
 
 class User(Base):
-    """Platform user account (patient, doctor, hospital_admin, or platform_admin)."""
+    """Platform user account (patient, doctor, hospital_admin, platform_admin, or driver)."""
 
     __tablename__ = "users"
     __table_args__ = (
         CheckConstraint(
-            "role IN ('patient', 'doctor', 'hospital_admin', 'platform_admin')",
+            "role IN ('patient', 'doctor', 'hospital_admin', 'platform_admin', 'driver')",
             name="valid_user_role",
         ),
     )

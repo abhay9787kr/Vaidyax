@@ -1,7 +1,9 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { SyntheticNotice } from '@/components/feedback/StateFeedback'
+import { AmbulanceQuickDispatchCard } from '@/features/ambulance/components/AmbulanceQuickDispatchCard'
 import { AssistantPanel } from '@/features/ai-assistant/components/AssistantPanel'
 import { SosLivePanel } from '@/features/emergency/SosLivePanel'
 import { HospitalDiscoveryPanel } from '@/features/emergency/components/HospitalDiscoveryPanel'
@@ -18,9 +20,11 @@ import type {
 
 export function AssistantPage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const { location, requestBrowserLocation } = useUserLocation('Bhubaneswar')
   const { lastEvent } = useInventoryUpdates()
   const [mobileTab, setMobileTab] = useState<'assistant' | 'discovery'>('assistant')
+  const [voiceDispatchedIncidentId, setVoiceDispatchedIncidentId] = useState<number | null>(null)
 
   const discovery = useHospitalDiscovery(location, {
     onStartNavigation: (hospitalId) => {
@@ -31,6 +35,15 @@ export function AssistantPage() {
 
   const liveSession = useGeminiLive('en', {
     onDiscoveryEvent: (evt) => {
+      if (evt.event_type === 'ambulance_dispatched') {
+        const incId = (evt.payload as { incident?: { id?: number } })?.incident?.id
+        if (typeof incId === 'number') {
+          setVoiceDispatchedIncidentId(incId)
+        }
+        void queryClient.invalidateQueries({ queryKey: ['ambulance-grid'] })
+        void queryClient.invalidateQueries({ queryKey: ['ambulance-incident-tracking'] })
+        return
+      }
       discovery.applyDiscoveryEvent(evt)
     },
   })
@@ -236,6 +249,8 @@ export function AssistantPage() {
           <HospitalDiscoveryPanel
             discovery={discovery.state}
             location={location}
+            dispatchedIncidentId={voiceDispatchedIncidentId}
+            layout="stacked"
             onRequestLocation={requestBrowserLocation}
             onSearch={(overrides) => void discovery.searchHospitals(overrides)}
             onRefresh={() => void discovery.refreshCurrent()}
@@ -246,6 +261,18 @@ export function AssistantPage() {
           />
         </div>
       </div>
+
+      <AmbulanceQuickDispatchCard
+        location={location}
+        title="AI Assistant CareGrid Ambulance Dispatch & Moving Fleet"
+        targetHospitalId={discovery.state.selectedHospitalId}
+        targetHospitalName={
+          discovery.state.hospitals.find(
+            (h) => h.hospital_id === discovery.state.selectedHospitalId,
+          )?.hospital_name ?? null
+        }
+        externalIncidentId={voiceDispatchedIncidentId}
+      />
     </div>
   )
 }

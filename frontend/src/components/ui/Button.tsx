@@ -12,14 +12,14 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-teal-700 text-white hover:bg-teal-800 focus-visible:ring-teal-600 disabled:bg-teal-400',
+    'bg-[#104f59] text-white hover:bg-[#087f78] focus-visible:ring-[#f4a83b] disabled:bg-[#9bb6ba]',
   secondary:
-    'bg-slate-900 text-white hover:bg-slate-800 focus-visible:ring-slate-700 disabled:bg-slate-400',
+    'bg-[#eef6f5] text-[#104f59] hover:bg-[#e1f2ef] focus-visible:ring-[#f4a83b] disabled:opacity-60',
   outline:
-    'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus-visible:ring-teal-600',
+    'border border-[#e3e8ee] bg-white text-[#172534] hover:bg-[#f5f7fa] focus-visible:ring-[#f4a83b]',
   danger:
-    'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500 disabled:bg-red-300',
-  ghost: 'text-slate-700 hover:bg-slate-100 focus-visible:ring-teal-600',
+    'bg-[#c91f42] text-white hover:bg-[#a91836] focus-visible:ring-[#f4a83b] disabled:bg-[#e28fa0]',
+  ghost: 'text-[#172534] hover:bg-[#f5f7fa] focus-visible:ring-[#f4a83b]',
 }
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -40,7 +40,7 @@ export function Button({
   return (
     <button
       disabled={disabled || isLoading}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...props}
     >
       {isLoading ? (

@@ -126,7 +126,7 @@ export const SOS_TRANSLATIONS: Record<SosLanguage, SosTranslations> = {
     stopSharingBtn: 'Stop Sharing Location',
     copyLocationBtn: 'Copy Location',
     locationConsentNote:
-      'Location permission is requested only when you click Share My Current Location. Coordinates stay in your browser and are never sent to Gemini.',
+      'Location permission is requested only when you click Share My Current Location. Coordinates stay in your browser and are never shared with external AI.',
     nearbyHospitalsTitle: '5. Nearby Hospitals (Synthetic Demonstration Data)',
     navigateBtn: 'Navigate',
   },
@@ -196,7 +196,7 @@ export const SOS_TRANSLATIONS: Record<SosLanguage, SosTranslations> = {
     stopSharingBtn: 'स्थान साझा करना बंद करें',
     copyLocationBtn: 'स्थान कॉपी करें',
     locationConsentNote:
-      'स्थान अनुमति केवल आपके क्लिक करने पर मांगी जाती है। निर्देशांक Gemini को नहीं भेजे जाते।',
+      'स्थान अनुमति केवल आपके क्लिक करने पर मांगी जाती है। निर्देशांक बाहरी एआई को नहीं भेजे जाते।',
     nearbyHospitalsTitle: '5. नजदीकी अस्पताल (सिंथेटिक डेमो डेटा)',
     navigateBtn: 'नेविगेट करें',
   },
@@ -266,7 +266,7 @@ export const SOS_TRANSLATIONS: Record<SosLanguage, SosTranslations> = {
     stopSharingBtn: 'ସ୍ଥାନ ସେୟାର ବନ୍ଦ କରନ୍ତୁ',
     copyLocationBtn: 'ସ୍ଥାନ କପି କରନ୍ତୁ',
     locationConsentNote:
-      'ଆପଣ କ୍ଲିକ୍ କଲେ ହିଁ ସ୍ଥାନ ଅନୁମତି ମଗାଯିବ। ନିର୍ଦ୍ଦେଶାଙ୍କ Gemini କୁ ପଠାଯାଏ ନାହିଁ।',
+      'ଆପଣ କ୍ଲିକ୍ କଲେ ହିଁ ସ୍ଥାନ ଅନୁମତି ମଗାଯିବ। ନିର୍ଦ୍ଦେଶାଙ୍କ ବାହ୍ୟ ଏଆଇ କୁ ପଠାଯାଏ ନାହିଁ।',
     nearbyHospitalsTitle: '5. ନିକଟସ୍ଥ ହସ୍ପିଟାଲ୍ (ସିନ୍ଥେଟିକ୍ ଡେମୋ ତଥ୍ୟ)',
     navigateBtn: 'ନେଭିଗେଟ୍ କରନ୍ତୁ',
   },

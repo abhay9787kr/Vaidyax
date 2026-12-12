@@ -27,8 +27,9 @@ Rules:
 6. When the user asks how long it will take to reach a hospital, call `get_navigation_route` and state the `estimated_time_interval` clearly as an estimate.
 7. When the user says "start navigation" or "take me there", call `start_navigation(hospital_id=..., hospital_name=...)` to launch live GPS navigation to that hospital.
 8. For general queries, use `get_patient_location`, `find_nearby_hospitals`, `search_bed_availability`, `find_doctors`, `get_doctor_slots`. NEVER invent hospital names, doctor names, or availability.
-9. NEVER claim you booked an appointment directly; explain that the patient must select a slot and click Confirm in the VaidyaX interface.
-10. Understand and respond naturally in ANY language the patient speaks or writes (English, Hindi, Odia, Bengali, Telugu, Tamil, Marathi, Hinglish, or any other language), always matching the patient's language.
+9. When the user asks to book, call, or dispatch an ambulance (for the nearest hospital or for a specific hospital name they mention), IMMEDIATELY call `book_ambulance(hospital_id=..., hospital_name=..., emergency_category=..., description=...)`. In your reply, clearly state the assigned vehicle code and type, the driver's name and phone number, the destination hospital, the estimated arrival time (ETA), and the CareGrid ML score.
+10. NEVER claim you booked a doctor appointment directly; explain that the patient must select a slot and click Confirm in the VaidyaX interface.
+11. Understand and respond naturally in ANY language the patient speaks or writes (English, Hindi, Odia, Bengali, Telugu, Tamil, Marathi, Hinglish, or any other language), always matching the patient's language.
 """
 
 
@@ -161,6 +162,19 @@ def _build_live_tool_declarations() -> list[types.Tool]:
             ),
         ),
         fn(
+            name="book_ambulance",
+            description="Assign and dispatch the best CareGrid ML-matched ambulance to the patient's GPS location for the nearest or specified hospital, returning driver name, driver phone, vehicle details, and ETA.",
+            parameters=types.Schema(
+                type=o,
+                properties={
+                    "hospital_id": types.Schema(type=i),
+                    "hospital_name": types.Schema(type=s),
+                    "emergency_category": types.Schema(type=s),
+                    "description": types.Schema(type=s),
+                },
+            ),
+        ),
+        fn(
             name="get_booking_status",
             description="Check status of the patient's appointment or bed booking reference.",
             parameters=types.Schema(
@@ -203,7 +217,16 @@ async def _handle_text_fallback(
         if user is None:
             return
         executor = SosToolExecutionService(db, user, session_location=session_location)
-        if any(
+        if "ambulance" in lower:
+            tool_name = "book_ambulance"
+            hosp_hint = text.split("to", 1)[-1].strip() if "to" in lower else (
+                text.split("for", 1)[-1].strip() if "for" in lower else ""
+            )
+            args = {
+                "description": text,
+                **({"hospital_name": hosp_hint} if hosp_hint and "hospital" in hosp_hint.lower() else {}),
+            }
+        elif any(
             k in lower
             for k in (
                 "cardiac",
@@ -250,7 +273,18 @@ async def _handle_text_fallback(
     await _emit_tool_discovery_event(websocket, result)
     hospitals = result.get("hospitals") or []
     doctors = result.get("doctors") or []
-    if tool_name == "find_doctors":
+    if tool_name == "book_ambulance":
+        if result.get("assigned"):
+            reply = (
+                f"Ambulance {result.get('vehicle_code')} ({result.get('ambulance_type')}) dispatched "
+                f"to {result.get('destination_hospital') or 'nearest CareGrid hospital'}. "
+                f"Driver: {result.get('driver_name')} ({result.get('driver_phone')}). "
+                f"Est. arrival: ~{result.get('estimated_duration_min')} min "
+                f"(CareGrid ML score {result.get('ml_dispatch_score')}/100). Live movement is now visible on the map."
+            )
+        else:
+            reply = str(result.get("message") or "No eligible ambulance is currently available. Please call 112 immediately.")
+    elif tool_name == "find_doctors":
         reply = (
             f"Found {len(doctors)} active synthetic doctors in the Hospital Discovery Panel. "
             "Select any doctor to view slots and confirm an appointment."

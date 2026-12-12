@@ -13,32 +13,45 @@ export function MapControls({
 }) {
   const map = useMap()
 
-  // Ensure Leaflet recalculates tile bounds when container becomes visible or resizes.
+  // Ensure Leaflet recalculates tile bounds after route transitions, container resizes, or zoom.
   useEffect(() => {
     const container = map.getContainer()
-    const timer = window.setTimeout(() => {
-      map.invalidateSize()
-    }, 100)
+    const timer1 = window.setTimeout(() => {
+      map.invalidateSize({ animate: false })
+    }, 60)
+    const timer2 = window.setTimeout(() => {
+      map.invalidateSize({ animate: false })
+    }, 280)
+
+    const onZoomEnd = () => {
+      map.invalidateSize({ animate: false })
+    }
+    map.on('zoomend', onZoomEnd)
 
     const observer = new ResizeObserver(() => {
-      map.invalidateSize()
+      map.invalidateSize({ animate: false })
     })
     observer.observe(container)
 
     return () => {
-      window.clearTimeout(timer)
+      window.clearTimeout(timer1)
+      window.clearTimeout(timer2)
+      map.off('zoomend', onZoomEnd)
       observer.disconnect()
     }
   }, [map])
 
-  // Pan smoothly when a hospital is selected from the list.
+  const selectedLat = selectedPoint?.lat ?? null
+  const selectedLon = selectedPoint?.lon ?? null
+
+  // Pan smoothly only when the selected hospital's actual coordinates change.
   useEffect(() => {
-    if (!selectedPoint) return
-    map.panTo([selectedPoint.lat, selectedPoint.lon], { animate: true })
-  }, [map, selectedPoint])
+    if (selectedLat === null || selectedLon === null) return
+    map.panTo([selectedLat, selectedLon], { animate: true })
+  }, [map, selectedLat, selectedLon])
 
   return (
-    <div className="leaflet-top leaflet-right pointer-events-auto m-3 flex flex-col gap-1.5">
+    <div className="leaflet-top leaflet-left pointer-events-auto m-3 flex flex-col gap-1.5">
       <div className="flex flex-col overflow-hidden rounded-lg border border-slate-300 bg-white shadow-sm">
         <button
           type="button"

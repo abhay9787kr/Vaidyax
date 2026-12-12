@@ -10,6 +10,15 @@ from app.models.hospital import Hospital
 from app.models.medical_record import MedicalRecord
 from app.models.patient import Patient
 from app.models.user import User
+from app.modules.ambulance_grid.models import (
+    Ambulance,
+    AmbulanceAuditLog,
+    AmbulanceCapability,
+    AmbulanceDriver,
+    AmbulanceIncident,
+    AmbulanceLocationHistory,
+    AmbulanceMission,
+)
 from app.modules.bookings.models import BedReservation
 from app.modules.healthvault.models import (
     Appointment,
@@ -38,4 +47,11 @@ __all__ = [
     "MedicalRecord",
     "ConsentGrant",
     "AccessLog",
+    "Ambulance",
+    "AmbulanceCapability",
+    "AmbulanceDriver",
+    "AmbulanceIncident",
+    "AmbulanceMission",
+    "AmbulanceLocationHistory",
+    "AmbulanceAuditLog",
 ]

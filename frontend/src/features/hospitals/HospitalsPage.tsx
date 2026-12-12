@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { MapPin, Phone, Search } from 'lucide-react'
+import { Ambulance, MapPin, Phone, Search } from 'lucide-react'
 import { useState } from 'react'
 
 import {
@@ -13,7 +13,9 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { InputField, SelectField } from '@/components/ui/FormFields'
+import { AmbulanceQuickDispatchCard } from '@/features/ambulance/components/AmbulanceQuickDispatchCard'
 import { HospitalDetailModal } from '@/features/hospitals/HospitalDetailModal'
+import { useUserLocation } from '@/features/map/hooks/useUserLocation'
 import { extractApiErrorMessage } from '@/lib/api-client'
 import { hospitalService } from '@/services/hospital.service'
 
@@ -38,6 +40,8 @@ export function HospitalsPage() {
   const [emergencyOnly, setEmergencyOnly] = useState(false)
   const [page, setPage] = useState(1)
   const [selectedHospitalId, setSelectedHospitalId] = useState<number | null>(null)
+  const [dispatchHospital, setDispatchHospital] = useState<{ id: number; name: string } | null>(null)
+  const { location } = useUserLocation('Bhubaneswar')
 
   const hospitalsQuery = useQuery({
     queryKey: ['hospitals', 'search', searchTerm, city, hospitalType, bedCategory, emergencyOnly, page],
@@ -64,6 +68,14 @@ export function HospitalsPage() {
       </div>
 
       <SyntheticNotice />
+
+      <AmbulanceQuickDispatchCard
+        location={location}
+        title="Hospital Panel — CareGrid Ambulance Dispatch & Moving Fleet"
+        targetHospitalId={dispatchHospital?.id ?? null}
+        targetHospitalName={dispatchHospital?.name ?? null}
+        onClearTargetHospital={() => setDispatchHospital(null)}
+      />
 
       <Card className="p-4">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -191,7 +203,7 @@ export function HospitalsPage() {
                   </p>
                 </div>
 
-                <div className="mt-4 border-t border-slate-100 pt-3">
+                <div className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-3">
                   <Button
                     variant="outline"
                     size="sm"
@@ -199,6 +211,17 @@ export function HospitalsPage() {
                     onClick={() => setSelectedHospitalId(hosp.id)}
                   >
                     Inspect Bed Inventory &amp; Details
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="w-full"
+                    onClick={() => {
+                      setDispatchHospital({ id: hosp.id, name: hosp.hospital_name })
+                      window.scrollTo({ top: 0, behavior: 'smooth' })
+                    }}
+                  >
+                    <Ambulance className="h-3.5 w-3.5" aria-hidden="true" />
+                    Dispatch Ambulance to Hospital
                   </Button>
                 </div>
               </Card>

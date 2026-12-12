@@ -3,12 +3,12 @@ import type { ReactNode } from 'react'
 type BadgeTone = 'neutral' | 'teal' | 'emerald' | 'amber' | 'red' | 'blue'
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  neutral: 'border-slate-200 bg-slate-100 text-slate-700',
-  teal: 'border-teal-200 bg-teal-50 text-teal-800',
-  emerald: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-  amber: 'border-amber-200 bg-amber-50 text-amber-800',
-  red: 'border-red-200 bg-red-50 text-red-800',
-  blue: 'border-sky-200 bg-sky-50 text-sky-800',
+  neutral: 'border-[#e3e8ee] bg-[#f5f7fa] text-[#172534]',
+  teal: 'border-[#cbe5e2] bg-[#eef6f5] text-[#104f59]',
+  emerald: 'border-[#cce6da] bg-[#eef8f3] text-[#116b49]',
+  amber: 'border-[#f4dfb8] bg-[#fff6e5] text-[#945800]',
+  red: 'border-[#f5ccd4] bg-[#fff1f3] text-[#c91f42]',
+  blue: 'border-[#cfe0f8] bg-[#edf4ff] text-[#2459a6]',
 }
 
 export function Badge({

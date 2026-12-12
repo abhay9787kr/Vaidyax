@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 import { Navigation, X } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
@@ -6,6 +7,8 @@ import { Button } from '@/components/ui/Button'
 import { HospitalMap } from '@/features/map/components/HospitalMap'
 import type { RouteSummary, UserLocationState } from '@/features/map/types/map.types'
 import { formatDistanceKm, formatDurationMinutes } from '@/features/map/utils/map.utils'
+import { getStoredToken } from '@/lib/api-client'
+import { ambulanceService } from '@/services/ambulance.service'
 import type { SosHospitalCard } from '@/services/sos.service'
 import type { NearbyHospital } from '@/types/api'
 
@@ -16,6 +19,8 @@ interface HospitalMapPanelProps {
   route: RouteSummary | null
   routeLoading: boolean
   routeError: string | null
+  dispatchedIncidentId?: number | null
+  sizeVariant?: 'square' | 'wide'
   onSelectHospital: (hospitalId: number) => void
   onRequestRoute: (hospital: SosHospitalCard) => void
   onClearRoute: () => void
@@ -28,10 +33,53 @@ export function HospitalMapPanel({
   route,
   routeLoading,
   routeError,
+  dispatchedIncidentId = null,
+  sizeVariant = 'square',
   onSelectHospital,
   onRequestRoute,
   onClearRoute,
 }: HospitalMapPanelProps) {
+  const isAuthenticated = Boolean(getStoredToken())
+
+  const fleetQuery = useQuery({
+    queryKey: ['ambulance-grid', 'map-panel-fleet'],
+    queryFn: () => ambulanceService.listFleet('live', 'AVAILABLE'),
+    enabled: isAuthenticated,
+    refetchInterval: 2000,
+  })
+
+  const incidentsQuery = useQuery({
+    queryKey: ['ambulance-grid', 'map-panel-incidents'],
+    queryFn: () => ambulanceService.listIncidents('live'),
+    enabled: isAuthenticated,
+    refetchInterval: 4000,
+  })
+
+  const activeIncidentId =
+    dispatchedIncidentId ??
+    incidentsQuery.data?.find(
+      (i) => !['COMPLETED', 'CANCELLED', 'FAILED', 'NO_VEHICLE_AVAILABLE'].includes(i.incident_status),
+    )?.id ??
+    null
+
+  const trackingQuery = useQuery({
+    queryKey: ['ambulance-incident-tracking', activeIncidentId],
+    queryFn: () => ambulanceService.getIncidentTracking(activeIncidentId!),
+    enabled: isAuthenticated && activeIncidentId !== null,
+    refetchInterval: 2000,
+  })
+
+  const tracking = trackingQuery.data ?? null
+  const availableFleet = useMemo(() => fleetQuery.data?.data ?? [], [fleetQuery.data?.data])
+  const mapAmbulances = useMemo(() => {
+    if (tracking?.ambulance) {
+      return [
+        tracking.ambulance,
+        ...availableFleet.filter((a) => a.id !== tracking.ambulance!.id),
+      ]
+    }
+    return availableFleet
+  }, [tracking, availableFleet])
   const mapHospitals = useMemo<NearbyHospital[]>(
     () =>
       hospitals.map((h) => ({
@@ -108,20 +156,27 @@ export function HospitalMapPanel({
         </p>
       ) : null}
 
-      <div className="[&>div>div:last-of-type]:!h-[260px] sm:[&>div>div:last-of-type]:!h-[300px] lg:[&>div>div:last-of-type]:!h-[320px]">
-        <HospitalMap
-          hospitals={mapHospitals}
-          userLocation={userLocation}
-          selectedHospitalId={selectedHospitalId}
-          route={route}
-          onSelectHospital={(hosp) => onSelectHospital(hosp.id)}
-          onInspectDetails={(hospitalId) => onSelectHospital(hospitalId)}
-          onRequestRoute={(hosp) => {
-            const found = hospitals.find((item) => item.hospital_id === hosp.id)
-            if (found) onRequestRoute(found)
-          }}
-        />
-      </div>
+      <HospitalMap
+        hospitals={mapHospitals}
+        userLocation={userLocation}
+        selectedHospitalId={selectedHospitalId}
+        route={route}
+        ambulances={mapAmbulances}
+        ambulanceRouteCoordinates={tracking?.mission?.route_coordinates ?? []}
+        dispatchedTracking={tracking}
+        showLegend={false}
+        mapHeightClassName={
+          sizeVariant === 'wide'
+            ? 'h-[360px] sm:h-[420px] lg:h-[460px]'
+            : 'aspect-square min-h-[300px] max-h-[520px]'
+        }
+        onSelectHospital={(hosp) => onSelectHospital(hosp.id)}
+        onInspectDetails={(hospitalId) => onSelectHospital(hospitalId)}
+        onRequestRoute={(hosp) => {
+          const found = hospitals.find((item) => item.hospital_id === hosp.id)
+          if (found) onRequestRoute(found)
+        }}
+      />
     </div>
   )
 }

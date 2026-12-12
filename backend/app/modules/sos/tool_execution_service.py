@@ -27,6 +27,8 @@ ALLOWED_SOS_TOOLS = {
     "get_navigation_route",
     "start_navigation",
     "update_hospital_panel",
+    "book_ambulance",
+    "dispatch_ambulance",
     # Backward-compatible aliases
     "analyze_reported_emergency",
     "find_relevant_hospitals",
@@ -46,6 +48,7 @@ ALLOWED_PANEL_EVENTS = {
     "doctor_slots_updated",
     "route_updated",
     "start_navigation",
+    "ambulance_dispatched",
     "search_empty",
     "search_error",
 }
@@ -485,6 +488,73 @@ class SosToolExecutionService:
                     "_discovery_event": {
                         "event_type": "hospital_results_updated" if search_res.hospitals else "search_empty",
                         "payload": search_payload,
+                    },
+                }
+
+            if tool_name in ("book_ambulance", "dispatch_ambulance"):
+                from app.modules.ambulance_grid.schemas import AmbulanceIncidentCreateRequest
+                from app.modules.ambulance_grid.service import AmbulanceGridService
+
+                lat, lon, _city = self._coords_from_args_or_session(args)
+                pickup_lat = lat if lat is not None else 20.2961
+                pickup_lon = lon if lon is not None else 85.8245
+
+                preferred_hospital_id: Optional[int] = None
+                if args.get("hospital_id") is not None or args.get("hospital_name"):
+                    try:
+                        preferred_hospital_id = self._resolve_hospital_id(args)
+                    except ValueError:
+                        preferred_hospital_id = None
+
+                category = str(args.get("emergency_category") or "GENERAL_EMERGENCY").strip()
+                desc = str(args.get("description") or "Voice-initiated CareGrid ambulance request").strip()
+
+                tracking = AmbulanceGridService(self.db).create_incident(
+                    AmbulanceIncidentCreateRequest(
+                        emergency_category=category,
+                        description=desc,
+                        latitude=pickup_lat,
+                        longitude=pickup_lon,
+                        location_consent=True,
+                        preferred_hospital_id=preferred_hospital_id,
+                        auto_dispatch=True,
+                        is_simulation=False,
+                    ),
+                    actor=self.user,
+                )
+                msn = tracking.mission
+                amb = tracking.ambulance
+                drv = amb.driver if amb else None
+                if msn is None or amb is None:
+                    return {
+                        "assigned": False,
+                        "incident_id": tracking.incident.id,
+                        "incident_status": tracking.incident.incident_status,
+                        "message": "No eligible ambulance is currently available. Please call 112 immediately.",
+                        "_discovery_event": {
+                            "event_type": "ambulance_dispatched",
+                            "payload": tracking.model_dump(mode="json"),
+                        },
+                    }
+                return {
+                    "assigned": True,
+                    "incident_id": tracking.incident.id,
+                    "incident_code": tracking.incident.incident_code,
+                    "mission_code": msn.mission_code,
+                    "vehicle_code": amb.vehicle_code,
+                    "ambulance_type": amb.ambulance_type,
+                    "operator_name": amb.operator_name,
+                    "driver_name": drv.full_name if drv else "Assigned Demo Crew",
+                    "driver_phone": drv.phone if drv else "+91986100101",
+                    "destination_hospital": msn.destination_hospital_name,
+                    "estimated_duration_min": msn.estimated_duration_min,
+                    "estimated_distance_km": msn.estimated_distance_km,
+                    "ml_dispatch_score": msn.dispatch_score,
+                    "assignment_reason": msn.assignment_reason,
+                    "note": "Synthetic demonstration dispatch; real-time movement active on map.",
+                    "_discovery_event": {
+                        "event_type": "ambulance_dispatched",
+                        "payload": tracking.model_dump(mode="json"),
                     },
                 }
 

@@ -67,7 +67,7 @@ describe('VaidyaX SOS (Phase 11)', () => {
     expect(callLink).toHaveAttribute('href', 'tel:112')
 
     // Two-panel coordinated workspace is immediately available
-    expect(screen.getByText('Gemini Live Two-Way Voice Assistant')).toBeInTheDocument()
+    expect(screen.getByText('VaidyaX Live Two-Way Voice Assistant')).toBeInTheDocument()
     expect(screen.getByText('Nearby Healthcare Facilities')).toBeInTheDocument()
 
     // Switch to Hindi

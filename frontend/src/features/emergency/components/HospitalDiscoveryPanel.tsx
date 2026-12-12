@@ -17,6 +17,8 @@ import type { SosHospitalCard } from '@/services/sos.service'
 interface HospitalDiscoveryPanelProps {
   discovery: HospitalDiscoveryState
   location: UserLocationState
+  dispatchedIncidentId?: number | null
+  layout?: 'split' | 'stacked'
   onRequestLocation: () => void
   onSearch: (overrides?: Partial<HospitalDiscoveryFilters>) => void
   onRefresh: () => void
@@ -29,6 +31,8 @@ interface HospitalDiscoveryPanelProps {
 export function HospitalDiscoveryPanel({
   discovery,
   location,
+  dispatchedIncidentId = null,
+  layout = 'split',
   onRequestLocation,
   onSearch,
   onRefresh,
@@ -54,74 +58,116 @@ export function HospitalDiscoveryPanel({
         onRequestLocation={onRequestLocation}
       />
 
-      <HospitalSearchFilters
-        filters={discovery.activeFilters}
-        isSearching={discovery.status === 'searching'}
-        onApply={onSearch}
-      />
-
-      <HospitalMapPanel
-        hospitals={discovery.hospitals}
-        userLocation={location}
-        selectedHospitalId={discovery.selectedHospitalId}
-        route={discovery.route}
-        routeLoading={discovery.routeLoading}
-        routeError={discovery.routeError}
-        onSelectHospital={onSelectHospital}
-        onRequestRoute={onRequestRoute}
-        onClearRoute={onClearRoute}
-      />
-
-      {discovery.status === 'searching' ? <HospitalPanelLoadingState /> : null}
-
-      {discovery.status === 'error' && discovery.error ? (
-        <ErrorState message={discovery.error} onRetry={onRefresh} />
-      ) : null}
-
-      {discovery.status !== 'searching' &&
-      discovery.status !== 'error' &&
-      discovery.hospitals.length === 0 ? (
-        <HospitalPanelEmptyState
-          isIdle={discovery.status === 'idle'}
-          onSearchNearby={() => onSearch()}
-        />
-      ) : null}
-
-      {discovery.hospitals.length > 0 ? (
-        <div className="max-h-[540px] space-y-3 overflow-y-auto pr-1">
-          {discovery.hospitals.map((hospital) => (
-            <HospitalResultCard
-              key={hospital.hospital_id}
-              hospital={hospital}
-              isSelected={discovery.selectedHospitalId === hospital.hospital_id}
-              onSelect={onSelectHospital}
+      <div
+        className={
+          layout === 'stacked'
+            ? 'flex flex-col space-y-4'
+            : 'grid gap-4 lg:grid-cols-12 lg:items-start'
+        }
+      >
+        {layout === 'stacked' ? (
+          <div>
+            <HospitalMapPanel
+              hospitals={discovery.hospitals}
+              userLocation={location}
+              selectedHospitalId={discovery.selectedHospitalId}
+              route={discovery.route}
+              routeLoading={discovery.routeLoading}
+              routeError={discovery.routeError}
+              dispatchedIncidentId={dispatchedIncidentId}
+              sizeVariant="wide"
+              onSelectHospital={onSelectHospital}
               onRequestRoute={onRequestRoute}
-              onFindDoctors={onFindDoctors}
+              onClearRoute={onClearRoute}
             />
-          ))}
-        </div>
-      ) : null}
-
-      {discovery.doctors.length > 0 ? (
-        <div className="space-y-2.5 border-t border-slate-200 pt-3">
-          <h3 className="text-sm font-semibold text-slate-900">
-            Available Doctors & Appointment Slots ({discovery.doctors.length})
-          </h3>
-          <div className="max-h-[380px] space-y-2.5 overflow-y-auto pr-1">
-            {discovery.doctors.map((doc) => (
-              <DoctorResultCard
-                key={doc.id}
-                doctor={doc}
-                overrideSlots={
-                  discovery.selectedDoctorId === doc.id
-                    ? discovery.doctorSlots
-                    : undefined
-                }
-              />
-            ))}
           </div>
+        ) : null}
+
+        {/* Searched Hospitals List & Doctors (Left half in split, below map in stacked) */}
+        <div className={layout === 'stacked' ? 'space-y-3' : 'space-y-3 lg:col-span-6'}>
+          <HospitalSearchFilters
+            filters={discovery.activeFilters}
+            isSearching={discovery.status === 'searching'}
+            onApply={onSearch}
+          />
+
+          {discovery.status === 'searching' ? <HospitalPanelLoadingState /> : null}
+
+          {discovery.status === 'error' && discovery.error ? (
+            <ErrorState message={discovery.error} onRetry={onRefresh} />
+          ) : null}
+
+          {discovery.status !== 'searching' &&
+          discovery.status !== 'error' &&
+          discovery.hospitals.length === 0 ? (
+            <HospitalPanelEmptyState
+              isIdle={discovery.status === 'idle'}
+              onSearchNearby={() => onSearch()}
+            />
+          ) : null}
+
+          {discovery.hospitals.length > 0 ? (
+            <div
+              className={
+                layout === 'stacked'
+                  ? 'grid max-h-[420px] gap-3 overflow-y-auto pr-1 md:grid-cols-2'
+                  : 'max-h-[460px] space-y-2.5 overflow-y-auto pr-1'
+              }
+            >
+              {discovery.hospitals.map((hospital) => (
+                <HospitalResultCard
+                  key={hospital.hospital_id}
+                  hospital={hospital}
+                  isSelected={discovery.selectedHospitalId === hospital.hospital_id}
+                  onSelect={onSelectHospital}
+                  onRequestRoute={onRequestRoute}
+                  onFindDoctors={onFindDoctors}
+                />
+              ))}
+            </div>
+          ) : null}
+
+          {discovery.doctors.length > 0 ? (
+            <div className="space-y-2.5 border-t border-slate-200 pt-3">
+              <h3 className="text-sm font-semibold text-slate-900">
+                Available Doctors & Appointment Slots ({discovery.doctors.length})
+              </h3>
+              <div className="max-h-[340px] space-y-2.5 overflow-y-auto pr-1">
+                {discovery.doctors.map((doc) => (
+                  <DoctorResultCard
+                    key={doc.id}
+                    doctor={doc}
+                    overrideSlots={
+                      discovery.selectedDoctorId === doc.id
+                        ? discovery.doctorSlots
+                        : undefined
+                    }
+                  />
+                ))}
+              </div>
+            </div>
+          ) : null}
         </div>
-      ) : null}
+
+        {/* Right Half: Square Interactive Map (split layout only) */}
+        {layout === 'split' ? (
+          <div className="lg:sticky lg:top-4 lg:col-span-6">
+            <HospitalMapPanel
+              hospitals={discovery.hospitals}
+              userLocation={location}
+              selectedHospitalId={discovery.selectedHospitalId}
+              route={discovery.route}
+              routeLoading={discovery.routeLoading}
+              routeError={discovery.routeError}
+              dispatchedIncidentId={dispatchedIncidentId}
+              sizeVariant="square"
+              onSelectHospital={onSelectHospital}
+              onRequestRoute={onRequestRoute}
+              onClearRoute={onClearRoute}
+            />
+          </div>
+        ) : null}
+      </div>
 
       <p className="text-[11px] text-slate-500">
         Synthetic demonstration dataset for Innovate Odisha. Bed counts and ML suitability scores are

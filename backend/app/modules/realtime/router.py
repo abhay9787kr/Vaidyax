@@ -13,7 +13,7 @@ from app.schemas.common import ApiResponse
 router = APIRouter(tags=["Realtime"])
 rest_router = APIRouter(prefix="/realtime", tags=["Realtime"])
 
-ALLOWED_WS_ROLES = {"patient", "doctor", "hospital_admin", "platform_admin"}
+ALLOWED_WS_ROLES = {"patient", "doctor", "hospital_admin", "platform_admin", "driver"}
 
 
 @rest_router.post(
@@ -38,7 +38,7 @@ def issue_websocket_ticket(
     )
 
 
-def _consume_and_verify_ticket(ticket: str | None) -> int | None:
+def _consume_and_verify_ticket(ticket: str | None) -> tuple[int, str, int | None] | None:
     """Consume a single-use ticket and verify the bound user is still active and authorized."""
     record = ws_ticket_store.consume(ticket)
     if record is None or record.role not in ALLOWED_WS_ROLES:
@@ -48,7 +48,7 @@ def _consume_and_verify_ticket(ticket: str | None) -> int | None:
         user = UserRepository(db).get_by_id(record.user_id)
         if user is None or not user.is_active or user.role not in ALLOWED_WS_ROLES:
             return None
-        return user.id
+        return (user.id, user.role, user.hospital_id)
 
 
 @router.websocket("/ws/v1/inventory")
@@ -57,12 +57,13 @@ async def inventory_websocket(
     ticket: str | None = Query(default=None),
 ) -> None:
     """Authenticated WebSocket stream using a short-lived, single-use ticket."""
-    user_id = _consume_and_verify_ticket(ticket)
-    if user_id is None:
+    verified = _consume_and_verify_ticket(ticket)
+    if verified is None:
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
         return
 
-    await inventory_manager.connect(websocket, user_id)
+    user_id, role, hospital_id = verified
+    await inventory_manager.connect(websocket, user_id, role=role, hospital_id=hospital_id)
     try:
         while True:
             await websocket.receive_text()

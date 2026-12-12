@@ -1,4 +1,4 @@
-export type UserRole = 'patient' | 'doctor' | 'hospital_admin' | 'platform_admin'
+export type UserRole = 'patient' | 'doctor' | 'hospital_admin' | 'platform_admin' | 'driver'
 
 export interface PaginationMeta {
   page: number

@@ -127,6 +127,26 @@ const AdminDashboardPage = lazy(() =>
     default: m.AdminDashboardPage,
   })),
 )
+const AmbulanceCommandCentrePage = lazy(() =>
+  import('@/features/ambulance/AmbulanceCommandCentrePage').then((m) => ({
+    default: m.AmbulanceCommandCentrePage,
+  })),
+)
+const PatientAmbulancePage = lazy(() =>
+  import('@/features/ambulance/PatientAmbulancePage').then((m) => ({
+    default: m.PatientAmbulancePage,
+  })),
+)
+const DriverAmbulancePage = lazy(() =>
+  import('@/features/ambulance/DriverAmbulancePage').then((m) => ({
+    default: m.DriverAmbulancePage,
+  })),
+)
+const AdminAmbulancePage = lazy(() =>
+  import('@/features/ambulance/AdminAmbulancePage').then((m) => ({
+    default: m.AdminAmbulancePage,
+  })),
+)
 
 function RouteFallback() {
   return (
@@ -168,7 +188,7 @@ function PublicOrAuthenticatedSosRoute() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl p-4 sm:p-6">
+      <main className="vx-route-transition mx-auto max-w-7xl p-4 sm:p-6">
         <EmergencyDiscoveryPage />
       </main>
     </div>
@@ -221,6 +241,28 @@ export function AppRouter() {
 
         <Route element={<ProtectedRoute allowedRoles={['platform_admin']} />}>
           <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+        </Route>
+
+        <Route
+          element={
+            <ProtectedRoute
+              allowedRoles={['patient', 'doctor', 'hospital_admin', 'platform_admin', 'driver']}
+            />
+          }
+        >
+          <Route path="/ambulance-grid" element={<AmbulanceCommandCentrePage />} />
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['patient']} />}>
+          <Route path="/patient/ambulance" element={<PatientAmbulancePage />} />
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['driver']} />}>
+          <Route path="/driver/ambulance" element={<DriverAmbulancePage />} />
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['hospital_admin', 'platform_admin']} />}>
+          <Route path="/admin/ambulance" element={<AdminAmbulancePage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

@@ -176,7 +176,7 @@ export function useGeminiLive(language: SosLanguage, options?: UseGeminiLiveOpti
     } catch (err) {
       setState('error')
       setError(
-        `Sign in to start a Gemini Live session (${extractApiErrorMessage(err)}). Text SOS tools remain available.`,
+        `Sign in to start a VaidyaX Live session (${extractApiErrorMessage(err)}). Text SOS tools remain available.`,
       )
       return
     }
@@ -262,12 +262,12 @@ export function useGeminiLive(language: SosLanguage, options?: UseGeminiLiveOpti
               // Fall through to error state below
             }
             setState('error')
-            setError('Gemini Live WebSocket connection failed.')
+            setError('VaidyaX Live WebSocket connection failed.')
           })()
           return
         }
         setState('error')
-        setError('Gemini Live WebSocket connection failed.')
+        setError('VaidyaX Live WebSocket connection failed.')
       }
 
       ws.onclose = () => {

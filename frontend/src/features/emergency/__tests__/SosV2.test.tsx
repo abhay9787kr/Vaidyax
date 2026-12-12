@@ -292,7 +292,7 @@ describe('VaidyaX Intelligent SOS 2.0', () => {
       } as MessageEvent)
     })
 
-    expect(screen.getByText('Gemini Live Voice Connected')).toBeInTheDocument()
+    expect(screen.getByText('VaidyaX Live Voice Connected')).toBeInTheDocument()
     expect(screen.getByText(/Call 112 immediately if symptoms are severe/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Mute Mic/i })).toBeInTheDocument()
 
@@ -402,7 +402,7 @@ describe('VaidyaX Intelligent SOS 2.0', () => {
     renderSosV2()
 
     // Two-panel workspace renders both Assistant and Nearby Healthcare Facilities
-    expect(screen.getByText('Gemini Live Two-Way Voice Assistant')).toBeInTheDocument()
+    expect(screen.getByText('VaidyaX Live Two-Way Voice Assistant')).toBeInTheDocument()
     expect(screen.getByText('Nearby Healthcare Facilities')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: /Assistant/i })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: /Nearby Hospitals \(0\)/i })).toBeInTheDocument()

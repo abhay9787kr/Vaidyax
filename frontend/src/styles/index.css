@@ -1,17 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --vx-surface: #f8fafc;
+  --vx-primary: #104f59;
+  --vx-secondary: #087f78;
+  --vx-accent: #f4a83b;
+  --vx-red: #c91f42;
+  --vx-green: #116b49;
+  --vx-surface: #f5f7fa;
   --vx-card: #ffffff;
-  --vx-text: #0f172a;
-  --vx-muted: #475569;
-  --vx-primary: #0f766e;
-  --vx-primary-hover: #115e59;
-  --vx-border: #e2e8f0;
-  --vx-danger: #dc2626;
+  --vx-sel: #eef6f5;
+  --vx-text: #172534;
+  --vx-muted: #536273;
+  --vx-border: #e3e8ee;
+  --vx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
+  margin: 0;
   background-color: var(--vx-surface);
   color: var(--vx-text);
   font-family:
@@ -23,7 +32,85 @@ body {
     sans-serif;
 }
 
+.vx-wordmark {
+  font-family: "Comfortaa", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+}
+
+.vx-num {
+  font-variant-numeric: tabular-nums;
+}
+
 .leaflet-container {
   font-family: inherit;
   z-index: 1;
+}
+
+/* Formal, unified page-level route transition (respects reduced motion) */
+@keyframes vxPageEnter {
+  from {
+    opacity: 0;
+    transform: translateX(12px) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes vxGlide {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes vxExpand {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.vx-route-transition {
+  animation: vxPageEnter 0.22s var(--vx-ease) both;
+}
+
+.vx-page-enter {
+  animation: vxPageEnter 0.22s var(--vx-ease) both;
+}
+
+.vx-tab-enter {
+  animation: vxGlide 0.18s var(--vx-ease) both;
+}
+
+.vx-modal-enter {
+  animation: vxExpand 0.2s var(--vx-ease) both;
+}
+
+.leaflet-marker-icon.vx-amb-marker {
+  transition: transform 0.9s linear;
+}
+
+.leaflet-container img.leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

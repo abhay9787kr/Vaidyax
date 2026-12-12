@@ -1,5 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  Ambulance,
   Bot,
   Copy,
   Languages,
@@ -26,6 +27,7 @@ import { Badge, bedStatusTone } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { SelectField } from '@/components/ui/FormFields'
+import { AmbulanceQuickDispatchCard } from '@/features/ambulance/components/AmbulanceQuickDispatchCard'
 import { SosLivePanel } from '@/features/emergency/SosLivePanel'
 import { HospitalDiscoveryPanel } from '@/features/emergency/components/HospitalDiscoveryPanel'
 import { useGeminiLive } from '@/features/emergency/useGeminiLive'
@@ -61,6 +63,7 @@ const SYNTHETIC_DISCLOSURE =
 
 export function EmergencyDiscoveryPage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const { location, setManualCity, requestBrowserLocation } = useUserLocation('Bhubaneswar')
   const { route, isLoading: routeLoading, error: routeError, requestRoute, clearRoute } =
     useHospitalRoute()
@@ -72,6 +75,7 @@ export function EmergencyDiscoveryPage() {
   const [mobileWorkspaceTab, setMobileWorkspaceTab] = useState<'assistant' | 'hospitals'>('assistant')
 
   const [extractedContext, setExtractedContext] = useState<SosExtractedContext | null>(null)
+  const [voiceDispatchedIncidentId, setVoiceDispatchedIncidentId] = useState<number | null>(null)
 
   // Coordinated Two-Panel Discovery + Gemini Live State
   const discovery = useHospitalDiscovery(location, {
@@ -85,6 +89,15 @@ export function EmergencyDiscoveryPage() {
   })
   const liveSession = useGeminiLive(language, {
     onDiscoveryEvent: (evt) => {
+      if (evt.event_type === 'ambulance_dispatched') {
+        const incId = (evt.payload as { incident?: { id?: number } })?.incident?.id
+        if (typeof incId === 'number') {
+          setVoiceDispatchedIncidentId(incId)
+        }
+        void queryClient.invalidateQueries({ queryKey: ['ambulance-grid'] })
+        void queryClient.invalidateQueries({ queryKey: ['ambulance-incident-tracking'] })
+        return
+      }
       discovery.applyDiscoveryEvent(evt)
     },
   })
@@ -194,41 +207,49 @@ export function EmergencyDiscoveryPage() {
   }
 
   return (
-    <div className="space-y-5">
-      {/* Deterministic Immediate 112 Safety Layer — Never waits on AI, GPS, or API */}
-      <Card className="border-red-300 bg-red-50/90 p-4 sm:p-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-red-800">
-              <Siren className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span className="text-xs font-bold uppercase tracking-wider">{t.badgeTitle}</span>
+    <div className="space-y-3">
+      {/* Deterministic Immediate 112 Safety Layer — Compact bar; never waits on AI, GPS, or API */}
+      <Card className="border-red-300 bg-red-50/90 px-3.5 py-2.5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="min-w-0 space-y-0.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-red-800">
+                <Siren className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {t.badgeTitle}
+              </span>
+              <span className="text-slate-300" aria-hidden="true">·</span>
+              <h1 className="text-sm font-bold text-slate-900 sm:text-base">{t.call112Title}</h1>
             </div>
-            <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">{t.call112Title}</h1>
-            <p className="text-xs text-red-950 sm:text-sm">{t.call112Subtitle}</p>
-            <p className="text-xs font-medium text-red-900">{t.noReplaceWarning}</p>
+            <p className="text-[11px] leading-snug text-red-950">
+              {t.call112Subtitle} <span className="font-medium text-red-900">{t.noReplaceWarning}</span>
+            </p>
           </div>
 
-          <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:items-end">
+          <div className="flex shrink-0 flex-row items-center justify-between gap-2 sm:flex-col sm:items-end sm:gap-0.5">
             <a
               href="tel:112"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-red-700 px-5 py-3 text-base font-bold text-white shadow-sm hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-red-700 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 sm:text-sm"
             >
-              <PhoneCall className="h-5 w-5" aria-hidden="true" />
+              <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
               {t.call112Button}
             </a>
-            <span className="text-[11px] text-red-900">{t.desktopCallNote}</span>
+            <span className="text-[10px] text-red-900">{t.desktopCallNote}</span>
           </div>
         </div>
       </Card>
 
       {/* Header + Language Selector + Connection Status */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-semibold text-slate-900">{t.pageTitle}</h2>
-          <p className="text-xs text-slate-600 sm:text-sm">{t.pageSubtitle}</p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base font-semibold text-slate-900">{t.pageTitle}</h2>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/patient/ambulance"
+            className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-teal-700 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-900 hover:bg-teal-100"
+          >
+            <Ambulance className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+            Request Ambulance
+          </Link>
           <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white p-1">
             <Languages className="ml-1.5 h-4 w-4 text-slate-500" aria-hidden="true" />
             <span className="sr-only">{t.languageLabel}</span>
@@ -270,8 +291,8 @@ export function EmergencyDiscoveryPage() {
         </div>
       ) : null}
 
-      {/* Coordinated Two-Panel SOS Workspace: Gemini Live Assistant (Left) + Hospital Discovery Panel (Right) */}
-      <div className="space-y-3">
+      {/* Stacked SOS Workspace: Upper Two-Way Voice Assistant + Lower Full-Width Map & Hospital Navigation */}
+      <div className="space-y-4">
         <div
           role="tablist"
           aria-label="SOS Workspace Views"
@@ -305,22 +326,15 @@ export function EmergencyDiscoveryPage() {
           </button>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-          <div
-            className={`lg:col-span-5 ${
-              mobileWorkspaceTab === 'assistant' ? 'block' : 'hidden lg:block'
-            }`}
-          >
+        <div className="flex flex-col gap-5">
+          <div className={mobileWorkspaceTab === 'assistant' ? 'block' : 'hidden lg:block'}>
             <SosLivePanel language={language} live={liveSession} />
           </div>
-          <div
-            className={`lg:col-span-7 ${
-              mobileWorkspaceTab === 'hospitals' ? 'block' : 'hidden lg:block'
-            }`}
-          >
+          <div className={mobileWorkspaceTab === 'hospitals' ? 'block' : 'hidden lg:block'}>
             <HospitalDiscoveryPanel
               discovery={discovery.state}
               location={location}
+              dispatchedIncidentId={voiceDispatchedIncidentId}
               onRequestLocation={requestBrowserLocation}
               onSearch={(overrides) => void discovery.searchHospitals(overrides)}
               onRefresh={() => void discovery.refreshCurrent()}
@@ -330,6 +344,18 @@ export function EmergencyDiscoveryPage() {
               onClearRoute={discovery.clearRoute}
             />
           </div>
+          <AmbulanceQuickDispatchCard
+            location={location}
+            title="SOS CareGrid Ambulance Dispatch & Moving Fleet"
+            defaultCategory={extractedContext?.category ?? 'GENERAL_EMERGENCY'}
+            targetHospitalId={discovery.state.selectedHospitalId}
+            targetHospitalName={
+              discovery.state.hospitals.find(
+                (h) => h.hospital_id === discovery.state.selectedHospitalId,
+              )?.hospital_name ?? null
+            }
+            externalIncidentId={voiceDispatchedIncidentId}
+          />
         </div>
       </div>
 

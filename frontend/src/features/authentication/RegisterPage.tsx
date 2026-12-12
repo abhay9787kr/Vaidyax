@@ -76,17 +76,21 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-10">
-      <div className="w-full max-w-md space-y-6">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#f5f7fa] px-4 py-10">
+      <div className="vx-page-enter w-full max-w-md space-y-6">
         <div className="text-center">
           <Link to="/" className="inline-flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-700 text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#104f59] text-white">
               <Activity className="h-5 w-5" aria-hidden="true" />
             </div>
-            <span className="text-lg font-semibold text-slate-900">VaidyaX</span>
+            <span className="vx-wordmark text-xl text-[#172534]">
+              Vaidya<span className="text-[#f4a83b]">X</span>
+            </span>
           </Link>
-          <h1 className="mt-4 text-2xl font-semibold text-slate-900">Create a patient account</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#172534]">
+            Create a patient account
+          </h1>
+          <p className="mt-1 text-sm text-[#536273]">
             Public registration creates a patient account. Admin roles are provisioned separately.
           </p>
         </div>
